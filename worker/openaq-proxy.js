@@ -1,7 +1,7 @@
 // Cloudflare Worker: forwards /v3/... requests to OpenAQ with your secret key and adds CORS headers.
 // Setup: Cloudflare dashboard -> Workers & Pages -> Create -> Hello World -> Edit code -> paste this -> Deploy.
 // Then Settings -> Variables and Secrets -> add secret  OPENAQ_KEY = your OpenAQ key.
-const ALLOWED = ['https://airwindow-chennai.bonnyreed36.chatgpt.site', 'https://meranjith28.github.io', 'http://localhost:8000', 'http://localhost:8765'];
+const ALLOWED = ['https://cleanair-routes-live.bonnyreed36.chatgpt.site', 'https://meranjith28.github.io', 'http://localhost:8000', 'http://localhost:8765'];
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';

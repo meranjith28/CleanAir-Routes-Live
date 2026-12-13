@@ -131,7 +131,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="panel">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#06261b" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></div>
-    <div class="brand"><b>CleanAir Routes</b><span>Chennai · live PM2.5 + cleanest route</span></div>
+    <div class="brand"><b>CleanAir Routes Live</b><span>Chennai · live PM2.5 + cleanest route</span></div>
     <div class="status"><span class="pill" id="pill"><i></i><span id="pilltxt">Loading</span></span>
       <button class="iconbtn" id="refresh" title="Fetch the latest record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button></div>
   </header>
@@ -321,7 +321,7 @@ function renderFoot(){
   $('foot').innerHTML=`<b style="color:var(--muted)">How this works.</b> ${FC.source=='replay'
     ?'Historical demonstration using a fixed forecast from 20 Dec 2025.'
     :`Open-Meteo supplies CAMS model data. ${FC.sensors||0} sites also use OpenAQ observations. Road estimates combine nearby sites and road type. Actual exposure can vary.`}
-    <br><a href="?demo=1">Historical demo</a> · <a href="explore.html">Live planner</a><br><a href="index.html">AirWindow planner</a><br>© OpenStreetMap contributors · <a href="#" id="csv">Download forecast CSV</a>`;
+    <br><a href="?demo=1">Historical demo</a> · <a href="explore.html">Live planner</a><br><a href="index.html">CleanAir Routes Live planner</a><br>© OpenStreetMap contributors · <a href="#" id="csv">Download forecast CSV</a>`;
   $('csv').onclick=e=>{e.preventDefault();const b=new Blob([CAL.csv()],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`chennai-pm25-forecast-${FC.now.replace(/[:T]/g,'-')}.csv`;a.click()};
 }
 

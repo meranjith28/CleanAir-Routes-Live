@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AirWindow · Chennai commute planner</title>
+<title>CleanAir Routes Live · Chennai commute planner</title>
 <meta name="description" content="Find a lower-exposure walk or cycle ride in Chennai that fits your arrival deadline.">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -9,11 +9,12 @@
 #reset{padding:0;font-size:13px;text-decoration:underline}input{width:100%;accent-color:#0f735c;margin:13px 0 4px;cursor:pointer}#answer{margin:16px 0 0;background:#123f37;border-radius:16px;padding:17px;color:white}#answer small{color:#d7eae3}#answer strong{display:block;font-size:29px;letter-spacing:-1px;color:#caf584;margin:6px 0}#answer .metrics{margin:12px 0;border-top:1px solid #ffffff40;padding-top:12px;font-size:19px}#answer .metrics small{display:block;font-size:12px}#answer button{margin-top:10px;background:#d6f79d;color:#123f37;width:100%;font-weight:bold}
 .mapbox{position:relative;display:flex;flex-direction:column}#map{flex:1;min-height:300px;background:#e8efea;cursor:crosshair}.timeline{padding:16px 20px}.bars{display:flex;align-items:stretch;gap:5px;margin-top:11px}.slot{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;background:#f3f6f2;padding:8px 0;font-size:13px;font-variant-numeric:tabular-nums}.slot i{display:block;width:62%;background:#91c9ba;border-radius:5px 5px 0 0}.slot.win{background:#e2f5c2;color:#0e5342;font-weight:bold}.win i{background:#126952}.slot:disabled{cursor:default;color:#697975;background:repeating-linear-gradient(135deg,#fafbf9,#fafbf9 5px,#eff2ec 5px,#eff2ec 6px)}.slot[aria-pressed=true]{outline:2px solid #15463e}.pin{border:3px solid white;background:#0a6d59;color:white;box-shadow:0 2px 8px #0004;font:bold 15px/26px Arial;text-align:center;border-radius:50%}.finish{background:#b95413}.mapkey{position:absolute;top:15px;left:15px;background:white;border-radius:8px;z-index:500;padding:8px 12px;font-size:12px;box-shadow:0 1px 9px #0001;pointer-events:none}.mapkey b{color:#087460}.mapkey span{color:#a34917}details{margin:15px 0;color:#405d54}summary{cursor:pointer;font-weight:bold;margin-bottom:8px}.note{font-size:13px;margin-top:10px;margin-bottom:0}#budget{font-weight:bold;color:#0b7058}#arrival{font-size:18px}.leaflet-control-attribution{font-size:10px!important}
 @media(max-width:850px){article{grid-template-columns:1fr}header strong{font-size:19px}nav{font-size:12px;gap:10px}nav a:last-child{padding:8px}header svg{width:24px;margin-right:4px}section,.timeline{padding:16px}#map{min-height:350px}.slot{font-size:11px}.mapkey{max-width:72%}.sub{font-size:12px}main{padding-top:18px}}
+@media(max-width:550px){header{flex-wrap:wrap;gap:6px}header strong{font-size:17px}nav{gap:8px}header svg{display:none}}
 </style></head><body>
-<header><strong><svg width="35" height="32" viewBox="0 0 36 32" fill="none" stroke="#08745a" stroke-width="4" stroke-linecap="round"><path d="M3 10H18C29 10 27 0 20 4M3 17H28C35 17 35 8 31 8M8 24H20C27 24 26 31 21 29"/></svg>AirWindow</strong><nav><a href="explore.html" id="more">City data</a><a id="switch" href="?demo=1">Try demo</a></nav></header>
+<header><strong><svg width="35" height="32" viewBox="0 0 36 32" fill="none" stroke="#08745a" stroke-width="4" stroke-linecap="round"><path d="M3 10H18C29 10 27 0 20 4M3 17H28C35 17 35 8 31 8M8 24H20C27 24 26 31 21 29"/></svg>CleanAir Routes Live</strong><nav><a href="explore.html" id="more">City data</a><a id="switch" href="?demo=1">Try demo</a></nav></header>
 <main><span id="status">Loading Chennai air data…</span>
-<h1>Which way, and when?</h1>
-<p>Set your arrival deadline. Compare Chennai routes by estimated PM2.5 exposure.</p>
+<h1>Which route should I take?</h1>
+<p>Set an arrival deadline to compare routes and departure times by estimated PM2.5 exposure in Chennai.</p>
 <div id="guide" hidden style="background:#dff1ce;padding:9px 14px;border-radius:12px"><b>Replay the same walk</b> · <button id="tight" style="text-decoration:underline">Arrive by 19:39</button> or <button id="loose" style="text-decoration:underline">Arrive by 22:39</button> · Compare the dose below.</div><article><section><div class="line"><h2>Your trip</h2><div class="modes"><button id="walk" aria-pressed="true">Walk</button><button id="cycle" aria-pressed="false">Cycle</button></div></div>
 <div id="points"><div id="start"></div><div id="end"></div></div>
 <div class="line"><small id="hint">Tap the map to change the start.</small><button id="reset">Reset trip</button></div>
