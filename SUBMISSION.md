@@ -41,6 +41,8 @@ Compare predicted route differences with simultaneous portable monitor readings 
 
 ## Buildathon work and credits
 
+**G. Ranjith**
+
 Buildathon work included the deadline search, interactive departure comparison, guided replay, automated checks and a fix for the selected-route chart. Codex assisted with implementation, testing and documentation.
 
 Reused components from [CleanAir Routes](https://github.com/meranjith28/cleanair-routes/tree/6bc5905ff239039276305aa35d09a6bea4e3ee60) include the road graph, routing engine, air data integration, forecast and replay data, and city dashboard.
