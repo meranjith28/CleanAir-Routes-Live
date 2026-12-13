@@ -27,7 +27,7 @@ When we checked the route cards, we found that the chart could still show the ba
 
 ## Interactive walkthrough
 
-[Open the demo](https://cleanair-routes-live.bonnyreed36.chatgpt.site/?demo=1). Choose **Arrive by 19:39**. Only one departure fits. Its estimated dose is 81.66 µg against 84.08 µg for the shortest trip. Choose **Arrive by 22:39**. Four departures now fit and the 22:00 walk has the lowest estimate at 66.20 µg. Select an earlier bar to inspect the trade-off.
+[Open the demo](https://meranjith28.github.io/CleanAir-Routes-Live/?demo=1). Choose **Arrive by 19:39**. Only one departure fits. Its estimated dose is 81.66 µg against 84.08 µg for the shortest trip. Choose **Arrive by 22:39**. Four departures now fit and the 22:00 walk has the lowest estimate at 66.20 µg. Select an earlier bar to inspect the trade-off.
 
 This 20 December 2025 replay illustrates a 21.3% estimated reduction for a flexible schedule. It excludes waiting exposure. The tests cover 48 route scenarios, 80 deadline cases and two invalid trips. Field measurements are still needed to validate street-level differences.
 
@@ -39,7 +39,7 @@ JavaScript, Leaflet, Chart.js, OpenStreetMap, Open-Meteo CAMS, optional OpenAQ, 
 
 Compare predicted route differences with simultaneous portable monitor readings and quantify when two routes are too close to distinguish.
 
-[Source code](https://github.com/meranjith28/CleanAir-Routes-Live) · [Live planner](https://cleanair-routes-live.bonnyreed36.chatgpt.site/)
+[Source code](https://github.com/meranjith28/CleanAir-Routes-Live) · [Live planner](https://meranjith28.github.io/CleanAir-Routes-Live/)
 
 
 ## Buildathon work and credits

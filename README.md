@@ -4,7 +4,7 @@
 
 **I need to arrive by 7:39 pm. Which route should I take? What changes if I can leave later?**
 
-[Try the guided demo](https://cleanair-routes-live.bonnyreed36.chatgpt.site/?demo=1) · [Plan a trip](https://cleanair-routes-live.bonnyreed36.chatgpt.site/) · [Explore city forecasts](https://cleanair-routes-live.bonnyreed36.chatgpt.site/explore.html)
+[Try the guided demo](https://meranjith28.github.io/CleanAir-Routes-Live/?demo=1) · [Plan a trip](https://meranjith28.github.io/CleanAir-Routes-Live/) · [Explore city forecasts](https://meranjith28.github.io/CleanAir-Routes-Live/explore.html)
 
 CleanAir Routes Live compares walking or cycling routes across seven hourly departures. Move the arrival deadline to see which trips still fit and how much estimated particulate exposure changes. The green bar shows the lowest estimated dose among the feasible candidates.
 
