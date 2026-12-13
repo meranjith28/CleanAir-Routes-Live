@@ -1,0 +1,9 @@
+{
+  "name": "cleanair-proxy",
+  "main": "openaq-proxy.js",
+  "compatibility_date": "2026-01-01",
+  "ratelimits": [
+    {"name":"CLIENT_LIMIT","namespace_id":"94101","simple":{"limit":32,"period":60}},
+    {"name":"UPSTREAM_LIMIT","namespace_id":"94102","simple":{"limit":48,"period":60}}
+  ]
+}

@@ -1,20 +1,45 @@
-// Cloudflare Worker: forwards /v3/... requests to OpenAQ with your secret key and adds CORS headers.
-// Setup: Cloudflare dashboard -> Workers & Pages -> Create -> Hello World -> Edit code -> paste this -> Deploy.
-// Then Settings -> Variables and Secrets -> add secret  OPENAQ_KEY = your OpenAQ key.
-const ALLOWED = ['https://cleanair-routes-live.bonnyreed36.chatgpt.site', 'https://meranjith28.github.io', 'http://localhost:8000', 'http://localhost:8765'];
+// Keep OPENAQ_KEY in Worker secrets. Both rate limit bindings are required.
+const origins = new Set([
+  'https://meranjith28.github.io',
+  'https://cleanair-routes-live.bonnyreed36.chatgpt.site',
+  'http://localhost:8000', 'http://localhost:8765'
+]);
+function upstreamURL(requestURL) {
+  const {pathname,searchParams:q} = new URL(requestURL);
+  if (q.get('limit') !== '200') return null;
+  const box = '80.195,12.935,80.305,13.185';
+  if (pathname === '/v3/locations' && q.size === 2 && q.get('bbox') === box)
+    return 'https://api.openaq.org/v3/locations?bbox='+box+'&limit=200';
+  if (!/^\/v3\/sensors\/[1-9]\d{0,11}\/hours$/.test(pathname) || q.size !== 3) return null;
+  const start = Date.parse(q.get('datetime_from')), end = Date.parse(q.get('datetime_to'));
+  const hour = 3600000;
+  if (!(start < end && end-start <= 79*hour && Math.abs(end-Date.now()) <= hour)) return null;
+  const params = new URLSearchParams({datetime_from:new Date(start).toISOString(),
+    datetime_to:new Date(end).toISOString(),limit:'200'});
+  return 'https://api.openaq.org'+pathname+'?'+params;
+}
 export default {
-  async fetch(req, env) {
-    const origin = req.headers.get('Origin') || '';
-    const cors = {
-      'access-control-allow-origin': ALLOWED.includes(origin) ? origin : ALLOWED[0],
-      'access-control-allow-methods': 'GET, OPTIONS',
-      'access-control-allow-headers': '*',
-      'vary': 'Origin',
-    };
-    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-    const u = new URL(req.url);
-    if (!u.pathname.startsWith('/v3/')) return new Response('not found', { status: 404, headers: cors });
-    const r = await fetch('https://api.openaq.org' + u.pathname + u.search, { headers: { 'X-API-Key': env.OPENAQ_KEY } });
-    return new Response(r.body, { status: r.status, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
-  },
+  async fetch(req,env) {
+    const origin = req.headers.get('Origin');
+    if (!origins.has(origin)) return new Response('Forbidden',{status:403});
+    const cors = {'Access-Control-Allow-Origin':origin,'Vary':'Origin',
+      'Access-Control-Allow-Methods':'GET, OPTIONS'};
+    const reject = (status,extra={}) => new Response(null,{status,headers:{...cors,...extra,'Cache-Control':'no-store'}});
+    if (req.method === 'OPTIONS') return reject(204);
+    if (req.method !== 'GET') return reject(405,{Allow:'GET, OPTIONS'});
+    const url = upstreamURL(req.url);
+    if (!url) return reject(400);
+    if (!env.OPENAQ_KEY || !env.CLIENT_LIMIT || !env.UPSTREAM_LIMIT) return reject(503);
+    try {
+      const client = req.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!(await env.CLIENT_LIMIT.limit({key:client})).success ||
+          !(await env.UPSTREAM_LIMIT.limit({key:'openaq'})).success)
+        return reject(429,{'Retry-After':'60'});
+    } catch { return reject(503); }
+    try {
+      const r = await fetch(url,{headers:{'X-API-Key':env.OPENAQ_KEY},redirect:'error'});
+      if (!r.ok) return reject(r.status===429?429:502);
+      return new Response(r.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'public, max-age=600'}});
+    } catch { return reject(502); }
+  }
 };

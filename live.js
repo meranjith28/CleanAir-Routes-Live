@@ -1,9 +1,9 @@
 /* CleanAir Routes LIVE - engine.
    1. Pulls the most recent 72 h of hourly PM2.5 at every Chennai station (Open-Meteo air-quality API, CAMS, free, no key).
    2. Builds a 48 h forecast from that record: recent level x the station's own daily cycle (persistence),
-      blended with the CAMS model forecast using the horizon weights validated on LinuxONE (metrics.js),
-      plus a calibrated worst-likely (p90) band for sensitive travellers.
-   3. Routes on the OSM road graph (IDW pollution on every road + Dijkstra on time / inhaled dose), same as engine.js.
+      blended with the CAMS model forecast using historical blend weights (metrics.js),
+      plus an upper estimate based on historical calibration for sensitive travellers.
+   3. Routes on the OSM road graph (city mean adjusted by road type at power 0 + Dijkstra on time / inhaled dose), same as engine.js.
    Falls back to the last saved snapshot, then to the bundled Dec-2025 replay, if the network is unavailable. */
 (function () {
   const M = window.CA_META, MET = window.CA_METRICS || {};

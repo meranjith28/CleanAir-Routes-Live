@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CleanAir Routes Live · Chennai</title>
-<meta name="description" content="Live Chennai PM2.5: the last 72 hours at every station, a 48-hour forecast built from that record, and the cleanest walking or cycling route right now.">
+<meta name="description" content="Live Chennai PM2.5: the last 72 hours at every station, a 48-hour forecast built from that record, and estimated walking and cycling exposure.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
@@ -131,7 +131,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="panel">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#06261b" stroke-width="2.4" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg></div>
-    <div class="brand"><b>CleanAir Routes Live</b><span>Chennai · live PM2.5 + cleanest route</span></div>
+    <div class="brand"><b>CleanAir Routes Live</b><span>Chennai · PM2.5 and route estimates</span></div>
     <div class="status"><span class="pill" id="pill"><i></i><span id="pilltxt">Loading</span></span>
       <button class="iconbtn" id="refresh" title="Fetch the latest record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button></div>
   </header>
@@ -164,7 +164,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <input type="range" id="hour" min="0" aria-label="Departure hour" max="24" value="0">
       <div class="lbl">Advice language</div>
       <div class="seg" id="lang"><button data-v="en" class="on">English</button><button data-v="ta">தமிழ்</button></div>
-      <div class="btnrow"><button class="btn primary" id="go" disabled>Find cleanest route</button></div>
+      <p class="note">We use a city-wide PM2.5 estimate, adjusted by road type. Individual streets are not monitored separately.</p>
+      <div class="btnrow"><button class="btn primary" id="go" disabled>Compare routes</button></div>
     </section>
 
     <section id="result"></section>
@@ -175,7 +176,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </section>
 
     <section id="mylog"></section>
-    <section id="valid"></section>
+
 
     <div class="foot" id="foot"></div>
   </div>
@@ -248,7 +249,7 @@ async function load(force){
   $('hour').max=FC.source==='replay'?18:24;
   st.hour=Math.min(st.hour,+$('hour').max);
   $('hour').value=st.hour;
-  renderHero();renderStations();renderLog();renderValidation();leaveTxt();renderFoot();CAL.warm();
+  renderHero();renderStations();renderLog();leaveTxt();renderFoot();CAL.warm();
   if(st.pts.length==2)go();
 }
 $('refresh').onclick=()=>load(true);
@@ -310,61 +311,66 @@ function renderLog(){
   new Chart($('logc'),{type:'bar',data:{labels:log.map(l=>l.t.replace('T',' ')),datasets:[{data:log.map(l=>l.pm),backgroundColor:log.map(l=>col(l.pm)),borderRadius:2}]},
     options:{animation:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{beginAtZero:true,ticks:{maxTicksLimit:3}}}}});
 }
-function renderValidation(){
-  const m=window.CA_METRICS;if(!m||!m.horizons){$('valid').innerHTML='';return}
-  const rows=Object.entries(m.horizons).map(([h,v])=>{const mod=(v.hybrid||v.hgb);return`<tr><td>+${h} h</td><td class="mono">${v.persistence.MAE}</td><td class="mono">${mod.MAE}</td><td class="mono" style="color:var(--accent)">${v['skill_vs_persistence_%']}%</td><td class="mono">${v.p90_coverage}</td></tr>`}).join('');
-  $('valid').innerHTML=`<div class="h"><h2>Model validation</h2><small>held-out winter</small></div>
-   <div class="card"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:var(--muted);text-align:right"><th style="text-align:left;font-weight:600">Horizon</th><th>No-change MAE</th><th>Model MAE</th><th>Better by</th><th>p90 cov.</th></tr>${rows}</table>
-   <p class="note" style="margin-top:8px">${m.test_label||'1 Dec 2025 – 28 Feb 2026'} · Historical forecast benchmark only. Live forecast errors and street-level exposure have not been independently measured.</p></div>`;
-}
 function renderFoot(){
   $('foot').innerHTML=`<b style="color:var(--muted)">How this works.</b> ${FC.source=='replay'
     ?'Historical demonstration using a fixed forecast from 20 Dec 2025.'
-    :`Open-Meteo supplies CAMS model data. ${FC.sensors||0} sites also use OpenAQ observations. Road estimates combine nearby sites and road type. Actual exposure can vary.`}
+    :`Open-Meteo supplies CAMS model data. ${FC.sensors||0} sites also use OpenAQ observations.`}
     <br><a href="?demo=1">Historical demo</a> · <a href="explore.html">Live planner</a><br><a href="index.html">CleanAir Routes Live planner</a><br>© OpenStreetMap contributors · <a href="#" id="csv">Download forecast CSV</a>`;
   $('csv').onclick=e=>{e.preventDefault();const b=new Blob([CAL.csv()],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`chennai-pm25-forecast-${FC.now.replace(/[:T]/g,'-')}.csv`;a.click()};
 }
 
 // ---------- routing
 const RC={fastest:'--fast',balanced:'--bal',cleanest:'--clean'};
+// Group by geometry. Separate paths can have the same rounded dose.
+function groupPaths(routes){
+  const groups=new Map();
+  for(const key of ['cleanest','balanced','fastest']){
+    const id=JSON.stringify(routes[key].coords);
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push(key);
+  }
+  return [...groups.values()];
+}
 async function go(){
   if(!(st.pts[0]&&st.pts[1])||!FC)return;
   $('result').innerHTML='<div class="empty">Computing routes on 120,000 junctions…</div>';
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));
   R=CAL.route({from:st.pts[0],to:st.pts[1],mode:st.mode,profile:st.profile,hour:st.hour,lang:st.lang});
   if(R.error){routeLayer.clearLayers();$('result').innerHTML=`<div class="empty">${R.error}</div>`;return}
-  const same=Math.abs(R.routes.fastest.dose_ug-R.routes.cleanest.dose_ug)<.01;
-  if(same)st.sel='fastest';else if(!R.routes[st.sel])st.sel='balanced';
+  R.groups=groupPaths(R.routes);
+  st.sel=(R.groups.find(group=>group.includes(st.sel))||R.groups[0])[0];
   drawRoutes();renderResult();
   const b=L.latLngBounds(R.routes.fastest.coords.concat(R.routes.cleanest.coords));
   map.fitBounds(b,innerWidth>820?{paddingTopLeft:[450,40],paddingBottomRight:[40,40]}:{padding:[30,30]});
 }
 function drawRoutes(){
   routeLayer.clearLayers();
-  for(const k of['fastest','balanced','cleanest']){if(k===st.sel)continue;const r=R.routes[k];
+  for(const [k] of R.groups){if(k===st.sel)continue;const r=R.routes[k];
     L.polyline(r.coords,{color:css(RC[k]),weight:5,opacity:.55,dashArray:k=='fastest'?'6,8':null}).on('click',()=>{st.sel=k;drawRoutes();renderResult()}).addTo(routeLayer)}
   const r=R.routes[st.sel];
   L.polyline(r.coords,{color:'#0e1814',weight:11,opacity:.85}).addTo(routeLayer);
   for(let i=0;i<r.coords.length-1;i++)L.polyline([r.coords[i],r.coords[i+1]],{color:col(r.seg_pm25[i]??0),weight:6,opacity:1}).addTo(routeLayer);
 }
 function renderResult(){
-  const selected=R.routes[st.sel], names={fastest:'Shortest',balanced:'Recommended',cleanest:'Cleanest'};
+  const selected=R.routes[st.sel], names={fastest:'Shortest',balanced:'Balanced',cleanest:'Lowest dose'};
   const extra=(selected.minutes-R.routes.fastest.minutes).toFixed(1);
   const delta=(R.routes.fastest.dose_ug-selected.dose_ug).toFixed(2);
-  const best=selected.best,cur=selected.timeline[0],cut=cur.dose_ug?Math.round(100*(1-best.dose_ug/cur.dose_ug)):0,same=Math.abs(R.routes.fastest.dose_ug-R.routes.cleanest.dose_ug)<.01;
+  const best=selected.best,cur=selected.timeline[0],cut=cur.dose_ug?Math.round(100*(1-best.dose_ug/cur.dose_ug)):0;
   const fd=R.routes.fastest.dose_ug;
-  const cards=['cleanest','balanced','fastest'].map(k=>{const r=R.routes[k],save=fd?Math.round(100*(1-r.dose_ug/fd)):0;
-    const tag=k=='cleanest'&&!same?`<span class="badge">−${save}% dose</span>`:k=='balanced'&&!same&&save>0?`<span class="badge" style="background:rgba(110,168,255,.15);color:var(--bal)">−${save}%</span>`:'';
+  const cards=R.groups.map(group=>{
+    const k=group[0], r=R.routes[k],save=fd?Math.round(100*(1-r.dose_ug/fd)):0;
+    const label=group.length===3?'All three choices share this path':group.map(key=>names[key]).join(' + ');
+    const tag=save>0?`<span class="badge">−${save}% dose</span>`:'';
     return`<div role="button" tabindex="0" aria-pressed="${k===st.sel}" class="rc${k==st.sel?' on':''}" data-k="${k}" style="--c:${css(RC[k])}"><span class="sw"></span>
-      <span class="n">${names[k]}${tag}</span><span class="d"><b class="mono">${r.minutes.toFixed(0)}<span> min</span></b><span class="mono">${r.km} km</span></span>
+      <span class="n">${label}${tag}</span><span class="d"><b class="mono">${r.minutes.toFixed(0)}<span> min</span></b><span class="mono">${r.km} km</span></span>
       <span class="s"><span class="mono">${r.avg_pm25}</span> µg/m³ avg · <span class="mono">${r.dose_ug}</span> µg estimated</span></div>`}).join('');
   const basis=R.basis=='p90'?'Using the upper forecast estimate.':'Using the median forecast.';
   $('result').innerHTML=`<div class="h"><h2>Your trip · ${st.hour||FC.source!='live'?FC.labels[st.hour]:'leaving now'}</h2><small>${R.ms} ms</small></div>
     <div class="advice" style="--cat:${selected.color}"><div class="t">Estimated PM2.5 index ${selected.aqi} · ${selected.category_label} along the route</div><p>${selected.advice}</p></div>
-    <div class="routes">${same?'':cards}${same?`<div class="rc on" style="--c:${css('--clean')}"><span class="sw"></span><span class="n">Similar exposure</span><span class="d"><b class="mono">${R.routes.fastest.minutes.toFixed(0)}<span> min</span></b><span class="mono">${R.routes.fastest.km} km</span></span><span class="s">Shortest and cleanest tie at displayed precision · ${R.routes.fastest.dose_ug} µg</span></div>`:''}</div>
+    <div class="routes">${cards}</div>
     <div class="card" style="margin-top:12px">
       <div class="lbl" style="margin-top:0">${names[st.sel]} · next 6 hours</div>
-      <p style="margin:6px 0;font-size:14px">${st.sel==='fastest'?'Shortest distance at a fixed travel speed.':`Compared with shortest · <b>+${extra} min</b> · <b>${delta} µg</b> less estimated PM2.5`}</p>
+      <p style="margin:6px 0;font-size:14px">${R.groups.some(g=>g.includes(st.sel)&&g.includes('fastest'))?'Shortest distance at a fixed travel speed.':`Compared with shortest · <b>+${extra} min</b> · <b>${delta} µg</b> less estimated PM2.5`}</p>
       <p class="note">${cut>0?`Lowest estimated dose at <b>${best.label} IST</b> · ${cut}% below the selected departure.`:'No later hour offers a lower estimated dose by 1% or more.'} ${basis}</p>
       <canvas id="tl" height="114" aria-label="Estimated PM2.5 dose by departure hour"></canvas>
       <p class="note">Same path · estimated dose in µg · IST. Tap a bar to replan for that hour.</p>
