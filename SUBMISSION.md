@@ -41,7 +41,7 @@ Compare predicted route differences with simultaneous portable monitor readings 
 
 ## Buildathon work and credits
 
-**G. Ranjith**
+**Built by G. Ranjith**
 
 Buildathon work included the deadline search, interactive departure comparison, guided replay, automated checks and a fix for the selected-route chart. Codex assisted with implementation, testing and documentation.
 
