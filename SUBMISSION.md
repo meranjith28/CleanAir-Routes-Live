@@ -6,24 +6,22 @@ CleanAir Routes Live helps Chennai walkers and cyclists find a lower-exposure ro
 
 ## Inspiration
 
-A citywide air reading leaves a commuter with a practical question. If I have to arrive on time, is a small detour enough, or would leaving later make a bigger difference?
+A citywide air reading leaves a commuter with a practical question. Can a small detour reduce exposure, or would leaving later make a bigger difference while still meeting the deadline?
 
 ## What it does
 
 Pick two points in Chennai, choose walking or cycling, and adjust the arrival deadline. CleanAir Routes Live compares seven departures, marks late trips and explains the estimated dose difference against the shortest trip at the first departure.
 
-## How I built it
+## How the planner works
 
-I started with a commuter’s constraint. A route with lower pollution is only useful if it gets you there on time.
+1. The planner uses the shortest trip at the first departure as the baseline.
+2. It compares three route choices at each hourly departure. The balanced and lowest-dose choices can share the same path. Each route’s estimated dose depends on a city-wide PM2.5 estimate adjusted by road type, travel time and breathing rate.
+3. The planner filters out late arrivals and ranks the remaining options by estimated dose.
+4. Moving the deadline slider updates the map and departure chart.
 
-1. I set the shortest trip at the first departure as the baseline.
-2. I compared three route choices at each hourly departure. The balanced and lowest-dose choices can share the same path. I used a city-wide PM2.5 estimate, adjusted by road type. Each route gets an estimated dose based on the PM2.5 concentration, travel time and breathing rate for the selected activity.
-3. I filtered out late arrivals and ranked the remaining options by estimated dose.
-4. I connected the deadline slider to the map and departure chart so the user can see what changes as soon as they move it.
+## What testing revealed
 
-## What testing taught me
-
-When reviewing the route cards, I found that the chart could still show the balanced route after a user chose a different path. I grouped identical paths, gave each distinct route its own timeline and added a check that its first dose matches the selected card. I also tested whether a more flexible deadline could ever make the best estimate worse.
+The chart sometimes showed the balanced route after a user selected a different path. The dashboard now groups identical paths and gives each distinct route its own timeline. Automated checks verify that the first dose matches the selected card and that a more flexible deadline never increases the lowest estimated dose among the available options.
 
 ## Interactive walkthrough
 
@@ -41,11 +39,8 @@ Compare predicted route differences with simultaneous portable monitor readings 
 
 [Source code](https://github.com/meranjith28/CleanAir-Routes-Live) · [Live planner](https://meranjith28.github.io/CleanAir-Routes-Live/)
 
-
 ## Buildathon work and credits
 
-**Solo entrant — G. Ranjith**
-
-I built the deadline search, interactive departure comparison, guided replay and automated checks, and corrected the selected-route chart. Codex assisted with implementation, testing and documentation.
+Buildathon work included the deadline search, interactive departure comparison, guided replay, automated checks and a fix for the selected-route chart. Codex assisted with implementation, testing and documentation.
 
 Reused components from [CleanAir Routes](https://github.com/meranjith28/cleanair-routes/tree/6bc5905ff239039276305aa35d09a6bea4e3ee60) include the road graph, routing engine, air data integration, forecast and replay data, and city dashboard.
