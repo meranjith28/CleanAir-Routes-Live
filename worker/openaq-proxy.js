@@ -37,7 +37,7 @@ export default {
         return reject(429,{'Retry-After':'60'});
     } catch { return reject(503); }
     try {
-      const r = await fetch(url,{headers:{'X-API-Key':env.OPENAQ_KEY},redirect:'error'});
+      const r = await fetch(url,{headers:{'X-API-Key':env.OPENAQ_KEY},redirect:'manual'});
       if (!r.ok) return reject(r.status===429?429:502);
       return new Response(r.body,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'public, max-age=600'}});
     } catch { return reject(502); }
