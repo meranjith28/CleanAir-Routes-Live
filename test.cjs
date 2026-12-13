@@ -4,7 +4,7 @@ const fs = require('node:fs');
 global.window = global;
 global.fetch = async () => { throw Error('offline test') };
 for (const moduleName of ['meta','metrics','forecast','graph','live']) require('./'+moduleName);
-for (const [,script] of fs.readFileSync('index.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(script);
+for (const [,script] of fs.readFileSync('explore.html','utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(script);
 async function test(){
   const fc = await CAL.load();
   assert.equal(fc.source,'replay');

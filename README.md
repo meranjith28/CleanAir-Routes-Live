@@ -1,44 +1,52 @@
-# CleanAir Routes Live
+# AirWindow · Chennai
 
-**Would a slightly longer walk reduce your exposure to air pollution?** Compare three ways across Chennai, then see how the estimated PM2.5 dose changes if you leave later.
+**I need to arrive by 7:39 pm. Which route should I take? What changes if I can leave later?**
 
-## Try the planner
+[Try the guided demo](https://airwindow-chennai.bonnyreed36.chatgpt.site/?demo=1) · [Plan a trip](https://airwindow-chennai.bonnyreed36.chatgpt.site/) · [Explore city forecasts](https://airwindow-chennai.bonnyreed36.chatgpt.site/explore.html)
 
-Run `python -m http.server 8000` from this directory. No build or package installation is required.
+AirWindow compares walking or cycling routes across seven hourly departures. Move the arrival deadline to see which trips still fit and how much estimated particulate exposure changes. The green bar shows the lowest estimated dose among the feasible candidates.
 
-- [Live planner](http://localhost:8000/) · Pick two map points inside the highlighted area or select **Try a sample trip**.
-- [Reproducible demo](http://localhost:8000/?demo=1) · Open a sample walk using the historical forecast from 20 December 2025. Map tiles require internet access.
+## One walk, two deadlines
 
-Select **Walk** or **Cycle**, then choose a route. Each chart compares the same path at the selected hour and six later hourly departures in Indian Standard Time. Select a bar to replan within the departure slider’s range.
+Open the guided demo and choose each arrival time. This example uses a fixed Chennai forecast from 20 December 2025, starting at 19:00 IST.
 
-| Choice | How the planner selects it |
-| --- | --- |
-| Shortest | Minimum travel time at a fixed speed for the selected mode |
-| Recommended | Lowest estimated dose among the tested candidates within 25% of the shortest travel time |
-| Cleanest | Minimum estimated inhaled PM2.5 mass for the selected departure |
+| Choice | Leave | Arrive | Estimated PM2.5 dose | Reduction vs. baseline |
+| --- | --- | --- | ---: | ---: |
+| Shortest path at first departure | 19:00 | 19:39 | 84.08 µg | — |
+| Arrive by 19:39 | 19:00 | 19:39 | 81.66 µg | 2.9% |
+| Arrive by 22:39 | 22:00 | 22:39 | 66.20 µg | 21.3% |
 
-The same path can win more than one category. The planner estimates concentration on each road segment using nearby stations and road type. It multiplies concentration by the time spent on that segment and a mode-specific breathing rate, then sums across the trip.
+Changing streets accounts for the first 2.42 µg difference. The larger reduction requires three hours of flexibility. This is one modelled example. It excludes exposure while waiting.
 
 ## What changed for the Silicon Valley Buildathon
 
-The departure chart originally followed the balanced path even after a different route was selected. Each route now has its own six-hour comparison, estimated index and advice. The planner also shows extra minutes and estimated dose saved against the shortest trip. A direct demo link and regression tests make comparisons repeatable.
+The first chart showed the balanced path even when a user selected another route. We fixed that mismatch, then tested a different question. Could a lower-dose trip actually arrive on time?
 
-### Sample walk from the historical demo
+AirWindow recomputes up to three paths for each hourly departure, checks arrival times, and ranks feasible trips by dose with earlier arrival breaking ties. The slider reuses those calculations. The earlier fixed-path comparison remains available under **City data**.
 
-| Route | Time | Estimated dose |
-| --- | ---: | ---: |
-| Shortest | 38.2 min | 84.08 µg |
-| Cleanest | 38.3 min | 81.66 µg |
+- **planner.js** handles the map, trip selection and seven departure searches.
+- **window.js** applies deadlines and chooses the lowest-dose candidate.
+- **live.js** combines station data with a daily pattern and CAMS forecasts, estimates concentrations on roads and searches the 120,470-junction graph.
+- **explore.html** includes Tamil and English advice, city trends and per-route charts.
 
-The estimated difference is 2.42 µg (2.9%). This is a model comparison for one trip. It does not establish a measured health benefit.
+## Run locally
 
-Run `node test.cjs` with Node 18 or newer. The 48 replay scenarios cover four destinations, two travel modes, three departure times and two traveller profiles. Tests check the time limit, route ordering, chart and route agreement, and minimum-dose departure. Two more checks cover invalid trips.
+From the project folder, run `python -m http.server 8000`. Open [the demo](http://localhost:8000/?demo=1) or [the live planner](http://localhost:8000/). No build or API key is required for the model feed.
 
-## Data and limitations
+Run both suites with Node 18 or newer.
 
-The live planner combines recent observations where available with Open-Meteo CAMS model data. It uses recent levels and daily patterns for a 48-hour outlook. Check the status indicator for live, saved or replay data. Historical benchmark scores do not measure live forecast accuracy. Local pollution, breathing rates and travel times can differ from these estimates. Check road access before travelling.
+```sh
+node test.cjs
+node deadline.cjs
+```
 
-OpenAQ is optional. Keep credentials in the server-side worker secret `OPENAQ_KEY`. Set only the proxy URL in config.js. Leave both settings empty for model-only use.
+The first suite checks 48 replay scenarios and two invalid trips. The second checks 80 deadline cases across four destinations, two modes and ten time allowances. It verifies that every recommendation fits, no tested feasible option has a lower estimated dose, and adding flexibility never worsens the best estimate.
+
+## Limits and data sources
+
+The planner uses constant speeds and mode-specific breathing rates. Dose is the sum of estimated concentration × time × breathing rate across road segments. Each trip uses the departure-hour forecast. Coarse air data cannot establish street-level accuracy. Road access, delays and actual breathing rates may vary. These tests validate planning logic, not health outcomes.
+
+The planner labels live model, sensor-assisted, saved and historical data. For optional sensor access deploy the worker with OPENAQ_KEY stored as a server-side secret and configure its allowed origins. Keep API keys out of browser files. If the proxy is unavailable the app tries Open-Meteo, then saved data or a dated replay.
 
 ## Credits
 
